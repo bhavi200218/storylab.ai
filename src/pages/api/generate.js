@@ -1,7 +1,10 @@
 export const prerender = false;
 
 const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
-const REQUEST_TIMEOUT_MS = 25000;
+const FALLBACK_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
+const ATTEMPT_TIMEOUT_MS = 12000;
+const TOTAL_BUDGET_MS = 28000;
+const RETRY_DELAY_MS = 450;
 
 const VALID_CONTENT_TYPES = new Map([
   ['music', 'Music Release (single, music video, visualizer, or live session)'],
@@ -75,17 +78,80 @@ function jsonResponse(payload, status = 200, extraHeaders = {}) {
   });
 }
 
-function getApiKey() {
-  const fromMeta = import.meta.env?.GEMINI_API_KEY;
-  const fromProcess = typeof process !== 'undefined' ? process.env?.GEMINI_API_KEY : undefined;
-  return (fromMeta || fromProcess || '').trim();
+const RELAXED_RESPONSE_SCHEMA = {
+  type: 'OBJECT',
+  properties: {
+    titles: {
+      type: 'ARRAY',
+      description: 'Exactly 4 distinct, compelling YouTube titles for this release.',
+      items: {
+        type: 'OBJECT',
+        properties: {
+          text: { type: 'STRING' },
+          angle: { type: 'STRING' },
+        },
+        required: ['text', 'angle'],
+      },
+    },
+    description: {
+      type: 'STRING',
+      description: 'One engaging, release-ready YouTube description.',
+    },
+    hashtags: {
+      type: 'ARRAY',
+      description: '8 to 12 relevant hashtags starting with # and no spaces.',
+      items: { type: 'STRING' },
+    },
+  },
+  required: ['titles', 'description', 'hashtags'],
+};
+
+function stripWrappingQuotes(value) {
+  return String(value || '').trim().replace(/^["']|["']$/g, '').trim();
 }
 
-function getModelId() {
-  const fromMeta = import.meta.env?.GEMINI_MODEL;
+function getApiKey() {
+  const fromProcess = typeof process !== 'undefined' ? process.env?.GEMINI_API_KEY : undefined;
+  const fromMeta = import.meta.env?.GEMINI_API_KEY;
+  return stripWrappingQuotes(fromProcess || fromMeta);
+}
+
+function getModelChain() {
   const fromProcess = typeof process !== 'undefined' ? process.env?.GEMINI_MODEL : undefined;
-  const candidate = (fromMeta || fromProcess || DEFAULT_MODEL).trim();
-  return /^[a-zA-Z0-9._-]+$/.test(candidate) ? candidate : DEFAULT_MODEL;
+  const fromMeta = import.meta.env?.GEMINI_MODEL;
+  const candidate = stripWrappingQuotes(fromProcess || fromMeta || DEFAULT_MODEL);
+  const primary = /^[a-zA-Z0-9._-]+$/.test(candidate) ? candidate : DEFAULT_MODEL;
+  return Array.from(new Set([primary, ...FALLBACK_MODELS]));
+}
+
+function sanitizeForLog(text, apiKey) {
+  let cleaned = String(text || '').slice(0, 240);
+  if (apiKey) cleaned = cleaned.split(apiKey).join('[REDACTED]');
+  return cleaned;
+}
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function extractJsonText(rawText) {
+  const trimmed = String(rawText || '').trim();
+  const fenced = trimmed.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
+  return fenced ? fenced[1].trim() : trimmed;
+}
+
+async function readUpstreamError(upstream, apiKey) {
+  try {
+    const raw = await upstream.text();
+    const parsed = JSON.parse(raw);
+    return {
+      statusCode: upstream.status,
+      apiStatus: typeof parsed?.error?.status === 'string' ? parsed.error.status : '',
+      message: sanitizeForLog(parsed?.error?.message || raw, apiKey),
+    };
+  } catch {
+    return { statusCode: upstream.status, apiStatus: '', message: '' };
+  }
 }
 
 function sanitizeHashtag(raw) {
@@ -217,6 +283,178 @@ function normalizeModelOutput(parsed) {
   return { titles, description, hashtags };
 }
 
+function isRetryableStatus(status) {
+  return status === 429 || status === 500 || status === 502 || status === 503 || status === 504;
+}
+
+async function callGeminiAttempt({ model, apiKey, prompt, schema, timeoutMs }) {
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    const upstream = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey,
+      },
+      body: JSON.stringify({
+        contents: [
+          {
+            role: 'user',
+            parts: [{ text: prompt }],
+          },
+        ],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          ...(schema ? { responseSchema: schema } : {}),
+        },
+      }),
+      signal: controller.signal,
+    });
+
+    if (!upstream.ok) {
+      const errInfo = await readUpstreamError(upstream, apiKey);
+      return { ok: false, kind: 'http', ...errInfo };
+    }
+
+    const data = await upstream.json();
+    const candidate = data?.candidates?.[0];
+    const finishReason = candidate?.finishReason;
+
+    if (finishReason === 'SAFETY') {
+      return { ok: false, kind: 'safety', statusCode: 422, apiStatus: 'SAFETY', message: '' };
+    }
+
+    const textPart = candidate?.content?.parts?.find((part) => typeof part?.text === 'string')?.text;
+    if (!textPart) {
+      return { ok: false, kind: 'empty', statusCode: 502, apiStatus: 'EMPTY_RESPONSE', message: finishReason || '' };
+    }
+
+    let parsed;
+    try {
+      parsed = JSON.parse(extractJsonText(textPart));
+    } catch {
+      return { ok: false, kind: 'bad_json', statusCode: 502, apiStatus: 'INVALID_JSON', message: '' };
+    }
+
+    const normalized = normalizeModelOutput(parsed);
+    if (!normalized) {
+      return { ok: false, kind: 'incomplete', statusCode: 502, apiStatus: 'INCOMPLETE_OUTPUT', message: '' };
+    }
+
+    return { ok: true, model, normalized };
+  } catch (err) {
+    if (err?.name === 'AbortError') {
+      return { ok: false, kind: 'timeout', statusCode: 504, apiStatus: 'TIMEOUT', message: 'Attempt timed out' };
+    }
+    return {
+      ok: false,
+      kind: 'network',
+      statusCode: 502,
+      apiStatus: 'NETWORK_ERROR',
+      message: sanitizeForLog(err?.message || 'Fetch failed', apiKey),
+    };
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
+function buildUserError(lastFailure) {
+  if (!lastFailure) {
+    return {
+      status: 502,
+      message: 'Could not generate release content right now. Please try again.',
+    };
+  }
+
+  if (lastFailure.kind === 'safety') {
+    return {
+      status: 422,
+      message: 'The brief could not be processed due to safety filters. Please adjust your wording.',
+    };
+  }
+
+  if (lastFailure.kind === 'timeout') {
+    return {
+      status: 504,
+      message: 'Generation timed out. Please try again in a moment.',
+    };
+  }
+
+  if (lastFailure.kind === 'network') {
+    return {
+      status: 502,
+      message: 'Could not reach the Gemini service. Check your connection and try again.',
+    };
+  }
+
+  if (lastFailure.kind === 'empty') {
+    return {
+      status: 502,
+      message: 'Gemini returned an empty response. Please try generating again.',
+    };
+  }
+
+  if (lastFailure.kind === 'bad_json') {
+    return {
+      status: 502,
+      message: 'Received an unexpected response format from Gemini. Please try again.',
+    };
+  }
+
+  if (lastFailure.kind === 'incomplete') {
+    return {
+      status: 502,
+      message: 'Gemini returned incomplete release content. Please try regenerating.',
+    };
+  }
+
+  const code = lastFailure.statusCode;
+  if (code === 429) {
+    return {
+      status: 429,
+      message: 'Gemini rate limit reached. Please wait a moment and try again.',
+    };
+  }
+  if (code === 401 || code === 403) {
+    return {
+      status: 502,
+      message: 'Gemini API authentication failed. Please verify your server GEMINI_API_KEY.',
+    };
+  }
+  if (code === 404) {
+    return {
+      status: 502,
+      message: 'Configured Gemini model was not found. Check GEMINI_MODEL on the server.',
+    };
+  }
+  if (code === 503) {
+    return {
+      status: 503,
+      message: 'Gemini is temporarily busy due to high demand. Please try again in a few seconds.',
+    };
+  }
+  if (code === 400) {
+    return {
+      status: 502,
+      message: 'Gemini rejected this request format. Please simplify your brief and try again.',
+    };
+  }
+  if (code === 500 || code === 504) {
+    return {
+      status: 502,
+      message: 'Gemini had a temporary hiccup even after retrying. Please try again.',
+    };
+  }
+
+  return {
+    status: 502,
+    message: 'Could not generate release content right now. Please try again.',
+  };
+}
+
 export async function POST({ request }) {
   let rawBody;
   try {
@@ -241,123 +479,111 @@ export async function POST({ request }) {
     );
   }
 
-  const model = getModelId();
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+  const models = getModelChain();
   const prompt = buildPrompt(validated.data);
+  const deadline = Date.now() + TOTAL_BUDGET_MS;
+  let lastFailure = null;
 
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  for (let i = 0; i < models.length; i += 1) {
+    const model = models[i];
+    const remainingMs = deadline - Date.now();
+    if (remainingMs < 1500) break;
 
-  try {
-    const upstream = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-goog-api-key': apiKey,
-      },
-      body: JSON.stringify({
-        contents: [
-          {
-            role: 'user',
-            parts: [{ text: prompt }],
-          },
-        ],
-        generationConfig: {
-          responseMimeType: 'application/json',
-          responseSchema: RESPONSE_SCHEMA,
-        },
-      }),
-      signal: controller.signal,
+    // Attempt 1: strict schema on this model
+    const first = await callGeminiAttempt({
+      model,
+      apiKey,
+      prompt,
+      schema: RESPONSE_SCHEMA,
+      timeoutMs: Math.min(ATTEMPT_TIMEOUT_MS, remainingMs),
     });
 
-    if (!upstream.ok) {
-      if (upstream.status === 429) {
-        return jsonResponse(
-          { error: 'Gemini rate limit reached. Please wait a moment and try again.' },
-          429
-        );
-      }
-      if (upstream.status === 401 || upstream.status === 403) {
-        return jsonResponse(
-          { error: 'Gemini API authentication failed. Please verify your server GEMINI_API_KEY.' },
-          502
-        );
-      }
-      if (upstream.status === 404) {
-        return jsonResponse(
-          { error: 'Configured Gemini model was not found. Check GEMINI_MODEL on the server.' },
-          502
-        );
-      }
+    if (first.ok) {
       return jsonResponse(
-        { error: 'The Gemini service returned an error. Please try again.' },
-        502
-      );
-    }
-
-    const data = await upstream.json();
-    const candidate = data?.candidates?.[0];
-    const finishReason = candidate?.finishReason;
-
-    if (finishReason === 'SAFETY') {
-      return jsonResponse(
-        { error: 'The brief could not be processed due to safety filters. Please adjust your wording.' },
-        422
-      );
-    }
-
-    const textPart = candidate?.content?.parts?.find((part) => typeof part?.text === 'string')?.text;
-    if (!textPart) {
-      return jsonResponse(
-        { error: 'Gemini returned an empty response. Please try generating again.' },
-        502
-      );
-    }
-
-    let parsed;
-    try {
-      parsed = JSON.parse(textPart);
-    } catch {
-      return jsonResponse(
-        { error: 'Received an unexpected response format from Gemini. Please try again.' },
-        502
-      );
-    }
-
-    const normalized = normalizeModelOutput(parsed);
-    if (!normalized) {
-      return jsonResponse(
-        { error: 'Gemini returned incomplete release content. Please try regenerating.' },
-        502
-      );
-    }
-
-    return jsonResponse(
-      {
-        ...normalized,
-        meta: {
-          contentType: validated.data.contentType,
-          tone: validated.data.tone,
-          language: validated.data.language,
-          model,
+        {
+          ...first.normalized,
+          meta: {
+            contentType: validated.data.contentType,
+            tone: validated.data.tone,
+            language: validated.data.language,
+            model: first.model,
+          },
         },
-      },
-      200
-    );
-  } catch (err) {
-    if (err?.name === 'AbortError') {
-      return jsonResponse(
-        { error: 'Generation timed out. Please try again in a moment.' },
-        504
+        200
       );
     }
-    return jsonResponse(
-      { error: 'Could not reach the Gemini service. Check your connection and try again.' },
-      502
-    );
-  } finally {
-    clearTimeout(timeoutId);
+
+    lastFailure = first;
+    console.error('[storylab/generate] attempt failed', {
+      model,
+      attempt: 1,
+      kind: first.kind,
+      statusCode: first.statusCode,
+      apiStatus: first.apiStatus,
+      message: first.message,
+    });
+
+    // Never retry auth or safety blocks
+    if (first.kind === 'safety' || first.statusCode === 401 || first.statusCode === 403) {
+      break;
+    }
+
+    // If strict schema got 400, retry same model with relaxed schema
+    if (first.kind === 'http' && first.statusCode === 400) {
+      const retryLeft = deadline - Date.now();
+      if (retryLeft >= 2000) {
+        const relaxed = await callGeminiAttempt({
+          model,
+          apiKey,
+          prompt,
+          schema: RELAXED_RESPONSE_SCHEMA,
+          timeoutMs: Math.min(ATTEMPT_TIMEOUT_MS, retryLeft),
+        });
+        if (relaxed.ok) {
+          return jsonResponse(
+            {
+              ...relaxed.normalized,
+              meta: {
+                contentType: validated.data.contentType,
+                tone: validated.data.tone,
+                language: validated.data.language,
+                model: relaxed.model,
+              },
+            },
+            200
+          );
+        }
+        lastFailure = relaxed;
+        console.error('[storylab/generate] relaxed-schema retry failed', {
+          model,
+          kind: relaxed.kind,
+          statusCode: relaxed.statusCode,
+          apiStatus: relaxed.apiStatus,
+          message: relaxed.message,
+        });
+      }
+      continue;
+    }
+
+    // Brief backoff before retrying on transient error or moving to fallback model
+    const shouldBackoff =
+      first.kind === 'timeout' ||
+      first.kind === 'network' ||
+      first.kind === 'empty' ||
+      first.kind === 'bad_json' ||
+      first.kind === 'incomplete' ||
+      (first.kind === 'http' && isRetryableStatus(first.statusCode));
+
+    if (shouldBackoff && i === 0 && models.length > 1) {
+      const waitMs = RETRY_DELAY_MS + Math.floor(Math.random() * 200);
+      if (deadline - Date.now() > waitMs + 2000) {
+        await sleep(waitMs);
+      }
+    }
   }
+
+  const mapped = buildUserError(lastFailure);
+  return jsonResponse({ error: mapped.message }, mapped.status);
 }
 
 export async function GET() {

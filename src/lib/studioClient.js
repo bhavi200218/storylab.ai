@@ -8,7 +8,7 @@ import {
 
 const PROJECTS_STORAGE_KEY = 'storylab-ai-user-projects-v2';
 const SETTINGS_STORAGE_KEY = 'storylab-ai-settings-v1';
-const CLIENT_TIMEOUT_MS = 30000;
+const CLIENT_TIMEOUT_MS = 35000;
 
 const TYPE_META = {
   music: {
