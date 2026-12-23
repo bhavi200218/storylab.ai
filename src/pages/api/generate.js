@@ -144,14 +144,36 @@ async function readUpstreamError(upstream, apiKey) {
   try {
     const raw = await upstream.text();
     const parsed = JSON.parse(raw);
+    const reason = Array.isArray(parsed?.error?.details)
+      ? parsed.error.details.find((d) => typeof d?.reason === 'string')?.reason || ''
+      : '';
     return {
       statusCode: upstream.status,
       apiStatus: typeof parsed?.error?.status === 'string' ? parsed.error.status : '',
+      reason,
       message: sanitizeForLog(parsed?.error?.message || raw, apiKey),
     };
   } catch {
-    return { statusCode: upstream.status, apiStatus: '', message: '' };
+    return { statusCode: upstream.status, apiStatus: '', reason: '', message: '' };
   }
+}
+
+function isFatalUpstreamError(failure) {
+  if (!failure) return false;
+  if (failure.kind === 'safety') return true;
+  if (failure.statusCode === 401 || failure.statusCode === 403) return true;
+  const msg = String(failure.message || '').toLowerCase();
+  const reason = String(failure.reason || '').toUpperCase();
+  if (
+    failure.statusCode === 400 &&
+    (reason.startsWith('API_KEY') ||
+      msg.includes('api key') ||
+      msg.includes('user location is not supported') ||
+      msg.includes('billing'))
+  ) {
+    return true;
+  }
+  return false;
 }
 
 function sanitizeHashtag(raw) {
@@ -437,6 +459,28 @@ function buildUserError(lastFailure) {
     };
   }
   if (code === 400) {
+    const msg = String(lastFailure.message || '').toLowerCase();
+    const reason = String(lastFailure.reason || '').toUpperCase();
+    if (reason.startsWith('API_KEY') || msg.includes('api key')) {
+      return {
+        status: 502,
+        message:
+          'Gemini API key is invalid or expired. Check GEMINI_API_KEY in your local .env or Netlify environment variables and redeploy.',
+      };
+    }
+    if (msg.includes('user location is not supported')) {
+      return {
+        status: 502,
+        message:
+          'Gemini API is not available from this server region. Check Google AI Studio regional availability or your hosting region.',
+      };
+    }
+    if (msg.includes('billing')) {
+      return {
+        status: 502,
+        message: 'Gemini API billing is required for this project in Google AI Studio.',
+      };
+    }
     return {
       status: 502,
       message: 'Gemini rejected this request format. Please simplify your brief and try again.',
@@ -520,11 +564,12 @@ export async function POST({ request }) {
       kind: first.kind,
       statusCode: first.statusCode,
       apiStatus: first.apiStatus,
+      reason: first.reason,
       message: first.message,
     });
 
-    // Never retry auth or safety blocks
-    if (first.kind === 'safety' || first.statusCode === 401 || first.statusCode === 403) {
+    // Never retry auth, invalid API key, region, billing, or safety blocks
+    if (isFatalUpstreamError(first)) {
       break;
     }
 
@@ -559,6 +604,7 @@ export async function POST({ request }) {
           kind: relaxed.kind,
           statusCode: relaxed.statusCode,
           apiStatus: relaxed.apiStatus,
+          reason: relaxed.reason,
           message: relaxed.message,
         });
       }
