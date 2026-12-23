@@ -1,0 +1,299 @@
+---
+import {
+  Music,
+  Clapperboard,
+  Film,
+  Heart,
+  Sparkles,
+  Zap,
+  Briefcase,
+  ArrowRight,
+  ArrowLeft,
+  RotateCcw,
+  LoaderCircle,
+  Check,
+  AlertCircle,
+} from '@lucide/astro';
+import {
+  CONTENT_TYPES,
+  TONES,
+  AUDIENCE_SUGGESTIONS,
+  LANGUAGES,
+} from '@/data/studioData.js';
+
+const initialType = CONTENT_TYPES[0];
+---
+
+<div id="composer-shell" class="mx-auto max-w-4xl">
+  <!-- Step 1: Select Format -->
+  <section data-step-panel="1" class="animate-panel-in">
+    <div class="mb-5">
+      <button
+        type="button"
+        data-action="back-to-start"
+        class="btn-base btn-secondary btn-sm"
+      >
+        <ArrowLeft size={13} stroke-width={1.75} />
+        <span>Back</span>
+      </button>
+    </div>
+
+    <div class="mb-6 max-w-xl sm:mb-8">
+      <p class="eyebrow mb-2.5">Step 1 of 3 · Format</p>
+      <h2 id="format-step-title" class="page-title">What are you releasing?</h2>
+      <p id="format-step-subtitle" class="mt-2.5 text-sm leading-relaxed text-bone-muted">
+        Choose the format closest to your project. You can adjust this anytime before generating.
+      </p>
+    </div>
+
+    <div
+      id="format-cards-grid"
+      role="group"
+      aria-label="Release format"
+      class="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-3"
+    >
+      {CONTENT_TYPES.map((type, idx) => (
+        <button
+          type="button"
+          data-content-type={type.id}
+          aria-pressed={idx === 0 ? 'true' : 'false'}
+          class="choice-card focus-ring surface-card group flex cursor-pointer flex-col overflow-hidden text-left transition-colors duration-200 hover:border-[rgba(243,236,225,0.22)]"
+        >
+          <div class="relative h-36 w-full overflow-hidden bg-inset sm:h-40">
+            <img
+              src={type.image}
+              alt={type.alt}
+              class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-[#0c101e]/90 via-transparent to-transparent"></div>
+            <span class="choice-icon absolute top-3 left-3 flex h-7 w-7 items-center justify-center rounded-md border rule-warm bg-[#090d1a]/75 text-bone-muted backdrop-blur-sm transition-colors">
+              {type.icon === 'music' && <Music size={14} stroke-width={1.75} />}
+              {type.icon === 'clapperboard' && <Clapperboard size={14} stroke-width={1.75} />}
+              {type.icon === 'film' && <Film size={14} stroke-width={1.75} />}
+            </span>
+            <span class="choice-dot absolute top-3 right-3 flex h-5 w-5 scale-75 items-center justify-center rounded-full bg-amber-cinema text-[#080b14] opacity-0 transition-all duration-150">
+              <Check size={12} stroke-width={2.5} />
+            </span>
+          </div>
+
+          <div class="flex flex-1 flex-col p-5">
+            <span class="choice-label card-title transition-colors">
+              {type.cardTitle}
+            </span>
+            <span class="mt-1.5 text-xs leading-relaxed text-bone-muted">
+              {type.subtitle}
+            </span>
+          </div>
+        </button>
+      ))}
+    </div>
+
+    <div class="mt-6 flex items-center justify-end border-t rule-warm pt-5 sm:mt-8 sm:pt-6">
+      <button
+        id="step-to-brief-btn"
+        type="button"
+        class="btn-base btn-primary group w-full sm:w-auto"
+      >
+        <span>Continue to Brief</span>
+        <ArrowRight size={14} stroke-width={2} class="transition-transform duration-150 group-hover:translate-x-0.5" />
+      </button>
+    </div>
+  </section>
+
+  <!-- Step 2: Enter Creative Brief -->
+  <section data-step-panel="2" class="hidden animate-panel-in">
+    <div class="mb-5">
+      <button
+        id="brief-back-btn"
+        type="button"
+        class="btn-base btn-secondary btn-sm"
+      >
+        <ArrowLeft size={13} stroke-width={1.75} />
+        <span>Back</span>
+      </button>
+    </div>
+
+    <div class="mb-7 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div class="max-w-xl">
+        <p class="eyebrow mb-2.5">
+          Step 2 of 3 · Brief · <span id="brief-selected-format">Music</span>
+        </p>
+        <h2 class="page-title">Tell us about the story.</h2>
+        <p class="mt-2.5 text-sm leading-relaxed text-bone-muted">
+          Add your concept, pick a mood, define who it is for, and choose your release language.
+        </p>
+      </div>
+
+      <button
+        id="clear-brief-btn"
+        type="button"
+        class="btn-base btn-secondary btn-sm w-fit"
+      >
+        <RotateCcw size={12} stroke-width={1.75} />
+        <span>Clear Form</span>
+      </button>
+    </div>
+
+    <form
+      id="creative-brief-form"
+      novalidate
+      class="surface-card space-y-6 p-4 sm:space-y-7 sm:p-7 lg:p-8"
+    >
+      <!-- Creative Idea / Logline -->
+      <div>
+        <div class="mb-2.5 flex items-center justify-between">
+          <label for="idea-input" class="field-label">
+            Creative Idea / Logline <span class="text-amber-cinema">*</span>
+          </label>
+          <span class="font-mono text-[10.5px] text-bone-dim">
+            <span id="idea-char-count">0</span> / 500
+          </span>
+        </div>
+
+        <div class="surface-subcard overflow-hidden transition-colors focus-within:border-amber-bright/70 focus-within:shadow-[0_0_0_2px_rgba(79,209,197,0.2)] hover:border-[rgba(255,255,255,0.24)]">
+          <textarea
+            id="idea-input"
+            name="idea"
+            rows="4"
+            maxlength="500"
+            required
+            placeholder={initialType.placeholder}
+            class="min-h-[128px] w-full resize-y bg-transparent px-4 py-3.5 text-sm leading-relaxed text-bone placeholder:text-bone-dim focus:outline-none"
+          ></textarea>
+
+          <div class="flex flex-wrap items-center gap-2 border-t rule-warm px-3.5 py-2.5 sm:px-4">
+            <span class="font-mono text-[10px] tracking-[0.1em] text-bone-dim uppercase">
+              Example ideas:
+            </span>
+            <div id="starter-chips" class="flex flex-wrap gap-1.5">
+              {initialType.examples.map((example, idx) => (
+                <button
+                  type="button"
+                  data-example-text={example}
+                  class="focus-ring cursor-pointer rounded-md border rule-warm bg-bone/[0.02] px-2.5 py-1 font-mono text-[10.5px] text-bone-muted transition-colors hover:border-amber-cinema/45 hover:text-amber-bright"
+                >
+                  Idea 0{idx + 1}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <p id="idea-error" class="mt-2 hidden items-center gap-1.5 text-xs text-[#fda4af]" role="alert">
+          <AlertCircle size={13} stroke-width={2} />
+          <span>Please write a short idea or pick an example above before generating.</span>
+        </p>
+      </div>
+
+      <!-- Mood / Tone -->
+      <div>
+        <span id="tone-label" class="field-label mb-3">
+          Mood &amp; Tone
+        </span>
+        <div
+          role="group"
+          aria-labelledby="tone-label"
+          class="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3"
+        >
+          {TONES.map((tone, idx) => (
+            <button
+              type="button"
+              data-tone={tone.id}
+              aria-pressed={idx === 1 ? 'true' : 'false'}
+              class="choice-card focus-ring surface-subcard group relative flex cursor-pointer flex-col items-start gap-2 p-3 text-left transition-colors duration-150 hover:border-[rgba(243,236,225,0.2)] hover:bg-surface-elevated sm:gap-2.5 sm:p-3.5"
+            >
+              <span class="choice-icon flex h-7 w-7 items-center justify-center rounded-md border rule-warm bg-bone/[0.03] text-bone-muted transition-colors">
+                {tone.icon === 'heart' && <Heart size={14} stroke-width={1.75} />}
+                {tone.icon === 'sparkles' && <Sparkles size={14} stroke-width={1.75} />}
+                {tone.icon === 'zap' && <Zap size={14} stroke-width={1.75} />}
+                {tone.icon === 'briefcase' && <Briefcase size={14} stroke-width={1.75} />}
+              </span>
+              <div>
+                <span class="choice-label block font-ui text-[13px] font-semibold text-bone/90">
+                  {tone.label}
+                </span>
+                <span class="mt-0.5 block text-[11px] text-bone-dim">{tone.hint}</span>
+              </div>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <!-- Audience & Language -->
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <div>
+          <label for="audience-input" class="field-label mb-2.5">
+            Target Audience
+          </label>
+          <input
+            id="audience-input"
+            name="audience"
+            type="text"
+            maxlength="80"
+            placeholder={initialType.defaultAudience}
+            class="field-control h-11 px-3.5"
+          />
+          <div class="mt-2.5 flex flex-wrap gap-1.5">
+            {AUDIENCE_SUGGESTIONS.slice(0, 3).map((aud) => (
+              <button
+                type="button"
+                data-audience-chip={aud}
+                class="focus-ring cursor-pointer rounded-md border rule-warm bg-bone/[0.02] px-2.5 py-1 text-[11px] text-bone-muted transition-colors hover:border-amber-cinema/45 hover:text-amber-bright"
+              >
+                {aud}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <label for="language-select" class="field-label mb-2.5">
+            Release Language
+          </label>
+          <select
+            id="language-select"
+            name="language"
+            class="field-control h-11 cursor-pointer px-3.5"
+          >
+            {LANGUAGES.map((lang) => (
+              <option value={lang.id} class="bg-surface text-bone">
+                {lang.label} — {lang.note}
+              </option>
+            ))}
+          </select>
+          <p class="mt-2.5 text-[11.5px] leading-relaxed text-bone-dim">
+            Release titles, description, and hashtags will be shaped for this language.
+          </p>
+        </div>
+      </div>
+
+      <!-- Inline API Error Banner -->
+      <div
+        id="brief-api-error"
+        role="alert"
+        class="hidden items-start gap-2.5 rounded-md border border-[#fda4af]/40 bg-[#fda4af]/10 px-4 py-3 text-xs leading-relaxed text-[#fecdd3]"
+      >
+        <AlertCircle size={15} stroke-width={1.75} class="mt-0.5 shrink-0 text-[#fda4af]" />
+        <p id="brief-api-error-text" class="flex-1"></p>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex items-center justify-end border-t rule-warm pt-6">
+        <button
+          id="generate-btn"
+          type="submit"
+          class="btn-base btn-primary group w-full px-6 sm:w-auto"
+        >
+          <span class="inline-flex items-center gap-2" data-btn-idle>
+            <span>Generate Release Pack</span>
+            <ArrowRight size={14} stroke-width={2} class="transition-transform duration-150 group-hover:translate-x-0.5" />
+          </span>
+          <span class="hidden items-center gap-2" data-btn-loading>
+            <LoaderCircle size={14} class="animate-spin" />
+            <span>Generating release pack…</span>
+          </span>
+        </button>
+      </div>
+    </form>
+  </section>
+</div>

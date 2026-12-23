@@ -1,0 +1,15 @@
+---
+import { Check } from '@lucide/astro';
+---
+
+<div
+  id="studio-toast"
+  role="status"
+  aria-live="polite"
+  class="pointer-events-none invisible fixed inset-x-4 bottom-4 z-50 flex translate-y-3 items-center gap-2.5 rounded-md border border-white/20 bg-[#0d1222]/85 px-4 py-2.5 text-xs font-medium tracking-wide text-bone opacity-0 shadow-[0_14px_34px_-10px_rgba(4,6,14,0.85)] backdrop-blur-xl transition-all duration-200 sm:inset-x-auto sm:right-5 sm:bottom-5"
+>
+  <span class="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-amber-cinema text-[#080b14]">
+    <Check size={11} stroke-width={2.75} />
+  </span>
+  <span id="studio-toast-text">Copied to clipboard</span>
+</div>

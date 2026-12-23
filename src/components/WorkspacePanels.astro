@@ -1,0 +1,188 @@
+---
+import {
+  Music,
+  Clapperboard,
+  Film,
+  ArrowUpRight,
+  Plus,
+  Trash2,
+} from '@lucide/astro';
+import { INITIAL_LIBRARY, LANGUAGES, TONES } from '@/data/studioData.js';
+
+const typeBadge = {
+  music: { label: 'Music', cls: 'border-[#4fd1c5]/40 bg-[#4fd1c5]/12 text-[#a6f3ec]' },
+  film: { label: 'Film', cls: 'border-[#c084fc]/40 bg-[#c084fc]/14 text-[#e9d5ff]' },
+  'short-film': { label: 'Short Film', cls: 'border-[#f4a4b8]/40 bg-[#f4a4b8]/14 text-[#fbcfe8]' },
+};
+---
+
+<!-- My Projects View -->
+<section id="view-projects" data-view-panel="projects" class="mx-auto hidden max-w-5xl animate-panel-in">
+  <div class="mb-8 flex flex-col gap-4 border-b rule-warm pb-6 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <p class="eyebrow mb-2.5">My Projects</p>
+      <h2 class="page-title">Saved releases</h2>
+      <p class="mt-2.5 text-sm leading-relaxed text-bone-muted">
+        Projects you save are stored locally in this browser. Load or delete them anytime.
+      </p>
+    </div>
+    <button
+      type="button"
+      data-action="new-brief"
+      class="btn-base btn-accent-outline btn-sm h-9 w-full px-4 sm:w-fit"
+    >
+      <Plus size={13} stroke-width={2} />
+      <span>New Project</span>
+    </button>
+  </div>
+
+  <!-- Real User-Saved Projects -->
+  <div id="library-grid" class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3"></div>
+
+  <!-- Compact Sample Examples (NOT saved projects) -->
+  <div class="mt-10 border-t rule-warm pt-6">
+    <div class="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+      <h3 class="font-mono text-[11px] tracking-[0.14em] text-bone-muted uppercase">
+        Example Briefs
+      </h3>
+      <span class="text-xs text-bone-dim">
+        Sample examples only — not saved projects
+      </span>
+    </div>
+
+    <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
+      {INITIAL_LIBRARY.map((item) => {
+        const badge = typeBadge[item.contentType] || typeBadge.music;
+        return (
+          <article class="surface-card flex flex-col justify-between gap-3 rounded-lg border-dashed bg-[#0c101e]/45 p-4 transition-colors duration-150 hover:border-amber-bright/50 hover:bg-[#0c101e]/65">
+            <div>
+              <div class="mb-2.5 flex items-center justify-between gap-2">
+                <span class={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 font-mono text-[10px] uppercase ${badge.cls}`}>
+                  {item.contentType === 'music' && <Music size={11} stroke-width={2} />}
+                  {item.contentType === 'film' && <Clapperboard size={11} stroke-width={2} />}
+                  {item.contentType === 'short-film' && <Film size={11} stroke-width={2} />}
+                  {item.title}
+                </span>
+                <span class="font-mono text-[10px] tracking-[0.08em] text-bone-dim uppercase">
+                  Sample
+                </span>
+              </div>
+              <p class="text-[13px] leading-relaxed text-bone/80">
+                “{item.idea}”
+              </p>
+            </div>
+
+            <div class="flex items-center justify-between pt-1">
+              <span class="font-mono text-[10.5px] capitalize text-bone-dim">
+                {item.tone}
+              </span>
+              <button
+                type="button"
+                data-load-example={item.id}
+                class="focus-ring inline-flex cursor-pointer items-center gap-1 rounded px-1 py-0.5 font-mono text-[10.5px] font-medium text-amber-bright transition-colors hover:text-bone"
+              >
+                <span>Try Example</span>
+                <ArrowUpRight size={12} stroke-width={2} />
+              </button>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </div>
+</section>
+
+<!-- Settings View -->
+<section id="view-settings" data-view-panel="settings" class="mx-auto hidden max-w-4xl animate-panel-in">
+  <div class="mb-8 border-b rule-warm pb-6">
+    <p class="eyebrow mb-2.5">Settings</p>
+    <h2 class="page-title">Studio preferences</h2>
+    <p class="mt-2.5 text-sm leading-relaxed text-bone-muted">
+      Set your default brief preferences and manage locally stored project data.
+    </p>
+  </div>
+
+  <div class="surface-card divide-warm">
+    <!-- Default Language -->
+    <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+      <div>
+        <label for="setting-default-language" class="font-ui text-sm font-semibold text-bone">
+          Default Release Language
+        </label>
+        <p class="mt-1 text-xs text-bone-muted">
+          Pre-selected automatically whenever you start a new brief.
+        </p>
+      </div>
+      <select
+        id="setting-default-language"
+        class="field-control h-10 cursor-pointer px-3.5 sm:w-56"
+      >
+        {LANGUAGES.map((lang) => (
+          <option value={lang.id} class="bg-surface text-bone">
+            {lang.label}
+          </option>
+        ))}
+      </select>
+    </div>
+
+    <!-- Default Mood -->
+    <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+      <div>
+        <label for="setting-default-tone" class="font-ui text-sm font-semibold text-bone">
+          Default Mood &amp; Tone
+        </label>
+        <p class="mt-1 text-xs text-bone-muted">
+          Applied to new projects started from Home.
+        </p>
+      </div>
+      <select
+        id="setting-default-tone"
+        class="field-control h-10 cursor-pointer px-3.5 sm:w-56"
+      >
+        {TONES.map((tone) => (
+          <option value={tone.id} class="bg-surface text-bone">
+            {tone.label}
+          </option>
+        ))}
+      </select>
+    </div>
+
+    <!-- Local Data Management -->
+    <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+      <div>
+        <h3 class="font-ui text-sm font-semibold text-bone">Local Project Storage</h3>
+        <p class="mt-1 text-xs text-bone-muted">
+          <span id="settings-saved-count">0</span> saved project(s) stored in this browser.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          id="clear-all-projects-btn"
+          type="button"
+          class="btn-base btn-danger-outline btn-sm"
+        >
+          <Trash2 size={13} stroke-width={1.75} />
+          <span>Clear Saved Projects</span>
+        </button>
+
+        <div id="clear-confirm-group" class="hidden flex-wrap items-center gap-2">
+          <button
+            id="confirm-clear-projects-btn"
+            type="button"
+            class="btn-base btn-sm border border-[#fda4af]/55 bg-[#fda4af]/15 text-[#fecdd3] hover:bg-[#fda4af]/25"
+          >
+            Confirm Clear
+          </button>
+          <button
+            id="cancel-clear-projects-btn"
+            type="button"
+            class="btn-base btn-secondary btn-sm"
+          >
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

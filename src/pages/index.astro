@@ -1,0 +1,102 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Sidebar from '@/components/Sidebar.astro';
+import DashboardHeader from '@/components/DashboardHeader.astro';
+import StudioHero from '@/components/StudioHero.astro';
+import CreativeComposer from '@/components/CreativeComposer.astro';
+import OutputPanel from '@/components/OutputPanel.astro';
+import WorkspacePanels from '@/components/WorkspacePanels.astro';
+import Toast from '@/components/Toast.astro';
+---
+
+<BaseLayout title="STORYLAB AI — Creative Studio for Music & Film">
+  <div class="cinema-canvas flex min-h-screen w-full">
+    <Sidebar />
+
+    <div class="flex min-h-screen min-w-0 flex-1 flex-col lg:pl-[252px]">
+      <DashboardHeader />
+
+      <main class="flex-1">
+        <div class="mx-auto w-full max-w-[1280px] px-4 pt-6 pb-8 sm:px-6 sm:pt-7 lg:px-10 lg:pt-6 lg:pb-4">
+          <!-- Primary Workspace: Create (Default Landing View) -->
+          <div id="view-create" data-view-panel="create" class="animate-panel-in">
+            <!-- Step 0: Merged Clean Landing Entry -->
+            <div id="create-start-screen">
+              <StudioHero />
+            </div>
+
+            <!-- Guided Workflow Shell (Hidden while on intro screen) -->
+            <div id="create-workflow-shell" class="hidden">
+              <nav
+                aria-label="Creation steps"
+                class="mx-auto mb-5 flex max-w-4xl items-center gap-2 border-b rule-warm pb-3.5 sm:mb-6 sm:gap-5 sm:pb-4"
+              >
+                <button
+                  type="button"
+                  data-goto-step="1"
+                  class="step-indicator inline-flex shrink-0 cursor-pointer items-center gap-1.5 font-mono text-[10px] tracking-[0.06em] whitespace-nowrap uppercase transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-cinema/60 sm:gap-2 sm:text-[11px] sm:tracking-[0.12em]"
+                >
+                  <span class="step-num flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-amber-bright bg-amber-bright text-[10px] font-medium text-[#080b14]">
+                    1
+                  </span>
+                  <span class="step-text text-bone">Format</span>
+                </button>
+
+                <span class="h-px min-w-3 flex-1 bg-white/15" aria-hidden="true"></span>
+
+                <button
+                  type="button"
+                  data-goto-step="2"
+                  class="step-indicator inline-flex shrink-0 cursor-pointer items-center gap-1.5 font-mono text-[10px] tracking-[0.06em] whitespace-nowrap uppercase transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-cinema/60 sm:gap-2 sm:text-[11px] sm:tracking-[0.12em]"
+                >
+                  <span class="step-num flex h-6 w-6 shrink-0 items-center justify-center rounded-full border rule-warm text-[10px] text-bone-dim">
+                    2
+                  </span>
+                  <span class="step-text text-bone-muted">Brief</span>
+                </button>
+
+                <span class="h-px min-w-3 flex-1 bg-white/15" aria-hidden="true"></span>
+
+                <button
+                  type="button"
+                  data-goto-step="3"
+                  id="step-indicator-results"
+                  disabled
+                  class="step-indicator inline-flex shrink-0 cursor-not-allowed items-center gap-1.5 font-mono text-[10px] tracking-[0.06em] whitespace-nowrap uppercase opacity-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-cinema/60 sm:gap-2 sm:text-[11px] sm:tracking-[0.12em]"
+                >
+                  <span class="step-num flex h-6 w-6 shrink-0 items-center justify-center rounded-full border rule-warm text-[10px] text-bone-dim">
+                    3
+                  </span>
+                  <span class="step-text text-bone-muted">Results</span>
+                </button>
+              </nav>
+
+              <!-- Step 1 & Step 2 -->
+              <CreativeComposer />
+
+              <!-- Step 3: Results (shown ONLY after generation) -->
+              <OutputPanel />
+            </div>
+          </div>
+
+          <!-- Secondary Workspace Views: My Projects & Settings -->
+          <WorkspacePanels />
+        </div>
+      </main>
+
+      <footer class="border-t rule-warm px-4 py-4 sm:px-6 lg:px-10 lg:py-3">
+        <div class="mx-auto flex max-w-[1280px] flex-col items-center justify-between gap-1.5 text-center font-mono text-[10px] tracking-[0.08em] text-bone-dim uppercase sm:flex-row sm:text-left">
+          <p>STORYLAB AI · Directed by Bhawanshi Dosi</p>
+          <p>Creative Studio for Music &amp; Film</p>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <Toast />
+
+  <script>
+    import { initStorylabStudio } from '@/lib/studioClient.js';
+    initStorylabStudio();
+  </script>
+</BaseLayout>

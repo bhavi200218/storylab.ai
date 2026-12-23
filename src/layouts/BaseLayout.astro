@@ -1,0 +1,44 @@
+---
+import '../styles/global.css';
+
+const {
+  title = 'STORYLAB AI — Creative Studio for Music & Film',
+  description = 'AI-powered creative content studio for music artists, filmmakers, and creative teams.',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <title>{title}</title>
+  </head>
+  <body class="min-h-screen bg-obsidian text-bone antialiased selection:bg-amber-cinema/30 selection:text-bone">
+    <!-- Full-bleed live aurora video background (falls back to public/BG.jpg) -->
+    <div class="aurora-bg" aria-hidden="true">
+      <video
+        autoplay
+        muted
+        loop
+        playsinline
+        preload="metadata"
+        poster="/BG.jpg"
+      >
+        <source src="/BG.mp4" type="video/mp4" />
+      </video>
+      <div class="aurora-scrim"></div>
+    </div>
+
+    <slot />
+  </body>
+</html>

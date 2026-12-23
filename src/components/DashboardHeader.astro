@@ -1,0 +1,21 @@
+---
+import { Menu } from '@lucide/astro';
+import BrandMark from './BrandMark.astro';
+---
+
+<header class="glass-sidebar sticky top-0 z-30 border-b rule-warm lg:hidden">
+  <div class="mx-auto flex h-16 max-w-[1280px] items-center gap-3 px-4 sm:px-6">
+    <button
+      id="sidebar-open-btn"
+      type="button"
+      aria-label="Open navigation menu"
+      aria-controls="app-sidebar"
+      aria-expanded="false"
+      class="focus-ring flex h-9 w-9 cursor-pointer items-center justify-center rounded-md border rule-warm text-bone-muted transition-colors hover:border-[rgba(243,236,225,0.2)] hover:text-bone"
+    >
+      <Menu size={16} stroke-width={1.75} />
+    </button>
+
+    <BrandMark />
+  </div>
+</header>

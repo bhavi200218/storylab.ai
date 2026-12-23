@@ -1,0 +1,99 @@
+---
+import {
+  Home,
+  FolderKanban,
+  Settings,
+  X,
+} from '@lucide/astro';
+import BrandMark from './BrandMark.astro';
+
+const navItems = [
+  { id: 'create', label: 'Home', icon: 'home' },
+  { id: 'projects', label: 'My Projects', icon: 'folder' },
+  { id: 'settings', label: 'Settings', icon: 'settings' },
+];
+---
+
+<!-- Mobile backdrop -->
+<div
+  id="sidebar-backdrop"
+  class="fixed inset-0 z-40 hidden bg-black/75 backdrop-blur-xs opacity-0 transition-opacity duration-200 lg:hidden"
+  aria-hidden="true"
+></div>
+
+<!-- Sidebar / Mobile Drawer -->
+<aside
+  id="app-sidebar"
+  aria-label="Primary navigation"
+  class="glass-sidebar fixed inset-y-0 left-0 z-50 flex w-[252px] -translate-x-full flex-col border-r rule-warm transition-transform duration-200 ease-out lg:z-40 lg:translate-x-0"
+>
+  <!-- Brand Row -->
+  <div class="flex h-16 shrink-0 items-center justify-between border-b rule-warm px-5">
+    <BrandMark />
+    <button
+      id="sidebar-close-btn"
+      type="button"
+      aria-label="Close navigation menu"
+      class="focus-ring flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border rule-warm text-bone-muted transition-colors hover:border-[rgba(243,236,225,0.2)] hover:text-bone lg:hidden"
+    >
+      <X size={16} stroke-width={1.75} />
+    </button>
+  </div>
+
+  <!-- Navigation (3 Primary Items) -->
+  <div class="flex-1 overflow-y-auto px-3 pt-4 pb-4">
+    <nav class="space-y-1" aria-label="Main">
+      {navItems.map((item) => (
+        <button
+          type="button"
+          data-nav-target={item.id}
+          aria-current={item.id === 'create' ? 'page' : undefined}
+          class="nav-item focus-ring relative flex h-10 w-full cursor-pointer items-center gap-3 rounded-md border border-transparent px-3 text-left text-[13.5px] font-medium text-bone-muted transition-colors duration-150 hover:bg-bone/[0.04] hover:text-bone"
+        >
+          <span
+            class="nav-indicator absolute left-0 top-2 bottom-2 w-[2px] rounded-full bg-amber-cinema opacity-0 scale-y-50 transition-all duration-200"
+            aria-hidden="true"
+          ></span>
+          <span class="nav-icon flex h-4 w-4 shrink-0 items-center justify-center text-bone-dim transition-colors">
+            {item.icon === 'home' && <Home size={16} stroke-width={1.75} />}
+            {item.icon === 'folder' && <FolderKanban size={16} stroke-width={1.75} />}
+            {item.icon === 'settings' && <Settings size={16} stroke-width={1.75} />}
+          </span>
+          <span class="flex-1">{item.label}</span>
+        </button>
+      ))}
+    </nav>
+
+    <!-- Compact Recent Saved Projects (shown only once user saves exist) -->
+    <div id="sidebar-recent-section" class="mt-6 hidden border-t rule-warm pt-5">
+      <div class="mb-2 flex items-center justify-between px-3">
+        <p class="font-mono text-[10px] tracking-[0.14em] text-bone-dim uppercase">
+          Recent Saved
+        </p>
+        <button
+          type="button"
+          data-nav-target="projects"
+          class="focus-ring cursor-pointer rounded px-1 font-mono text-[10px] text-amber-cinema transition-colors hover:text-bone"
+        >
+          View all
+        </button>
+      </div>
+      <div id="sidebar-recent-list" class="space-y-0.5"></div>
+    </div>
+  </div>
+
+  <!-- Profile -->
+  <div class="shrink-0 border-t rule-warm p-5">
+    <div class="flex items-center gap-3">
+      <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-white/25 bg-[url('/BG.jpg')] bg-cover bg-center font-ui text-xs font-bold tracking-wider text-[#0b1020]">
+        BD
+      </div>
+      <div class="min-w-0 flex-1">
+        <p class="truncate text-[13px] font-medium text-bone">Bhawanshi Dosi</p>
+        <p class="truncate font-mono text-[10px] tracking-[0.06em] text-bone-dim uppercase">
+          Creative Director
+        </p>
+      </div>
+    </div>
+  </div>
+</aside>

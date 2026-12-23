@@ -1,0 +1,291 @@
+---
+import {
+  Copy,
+  Check,
+  RefreshCw,
+  BookmarkPlus,
+  PencilLine,
+  Plus,
+  Eye,
+  AlertCircle,
+  ArrowLeft,
+} from '@lucide/astro';
+---
+
+<section
+  id="output-panel"
+  data-step-panel="3"
+  class="mx-auto hidden max-w-4xl animate-panel-in"
+>
+  <!-- Back to Start Screen -->
+  <div class="mb-5">
+    <button
+      type="button"
+      data-action="back-to-start"
+      class="btn-base btn-secondary btn-sm"
+    >
+      <ArrowLeft size={13} stroke-width={1.75} />
+      <span>Back</span>
+    </button>
+  </div>
+
+  <!-- Results Header -->
+  <div class="mb-5 flex flex-col gap-4 border-b rule-warm pb-5 sm:mb-6 sm:flex-row sm:items-end sm:justify-between sm:pb-6">
+    <div>
+      <p class="eyebrow mb-2.5">Step 3 of 3 · Release Pack</p>
+      <h2 class="page-title">Review, refine &amp; copy.</h2>
+      <div class="mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[11px] text-bone-muted">
+        <span id="output-type-label" class="text-bone">Music</span>
+        <span class="text-bone-dim">·</span>
+        <span id="output-tone-label">Cinematic</span>
+        <span class="text-bone-dim">·</span>
+        <span id="output-language-label">English</span>
+        <span class="text-bone-dim">·</span>
+        <span id="output-audience-label" class="max-w-[260px] truncate">Indie listeners</span>
+      </div>
+    </div>
+
+    <div class="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
+      <button id="edit-brief-btn" type="button" class="btn-base btn-secondary btn-sm w-full sm:w-auto">
+        <PencilLine size={13} stroke-width={1.75} />
+        <span>Edit Brief</span>
+      </button>
+
+      <button id="regenerate-btn" type="button" class="btn-base btn-secondary btn-sm w-full sm:w-auto">
+        <RefreshCw size={13} stroke-width={1.75} />
+        <span>Regenerate</span>
+      </button>
+
+      <button id="save-library-btn" type="button" class="btn-base btn-secondary btn-sm w-full hover:border-amber-cinema/45 hover:text-amber-bright sm:w-auto">
+        <BookmarkPlus size={13} stroke-width={1.75} />
+        <span>Save</span>
+      </button>
+
+      <button id="copy-all-btn" type="button" class="btn-base btn-primary btn-sm w-full sm:w-auto">
+        <Copy size={13} stroke-width={2} data-icon-copy />
+        <Check size={13} stroke-width={2.5} class="hidden" data-icon-check />
+        <span data-copy-label>Copy All</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Inline API Error Banner (for Regenerate failures) -->
+  <div
+    id="output-api-error"
+    role="alert"
+    class="mb-5 hidden items-start gap-2.5 rounded-md border border-[#fda4af]/40 bg-[#fda4af]/10 px-4 py-3 text-xs leading-relaxed text-[#fecdd3]"
+  >
+    <AlertCircle size={15} stroke-width={1.75} class="mt-0.5 shrink-0 text-[#fda4af]" />
+    <p id="output-api-error-text" class="flex-1"></p>
+  </div>
+
+  <!-- Edit Hint -->
+  <p id="output-status-line" class="mb-6 text-xs leading-relaxed text-bone-dim">
+    Click any title, description, or hashtag to edit directly before copying.
+  </p>
+
+  <!-- Tabs Navigation -->
+  <div
+    role="tablist"
+    aria-label="Generated content sections"
+    class="mb-5 flex gap-0.5 overflow-x-auto border-b rule-warm sm:mb-6 sm:gap-1"
+  >
+    <button
+      type="button"
+      role="tab"
+      id="tab-btn-titles"
+      aria-selected="true"
+      aria-controls="tab-panel-titles"
+      data-result-tab="titles"
+      class="result-tab focus-ring min-h-[44px] shrink-0 cursor-pointer border-b-2 border-amber-cinema px-3 py-2.5 font-mono text-[10.5px] font-medium tracking-[0.1em] text-bone uppercase transition-colors sm:px-4 sm:py-3 sm:text-[11px] sm:tracking-[0.12em]"
+    >
+      Titles <span class="ml-1 text-bone-dim">(4)</span>
+    </button>
+    <button
+      type="button"
+      role="tab"
+      id="tab-btn-description"
+      aria-selected="false"
+      aria-controls="tab-panel-description"
+      data-result-tab="description"
+      class="result-tab focus-ring min-h-[44px] shrink-0 cursor-pointer border-b-2 border-transparent px-3 py-2.5 font-mono text-[10.5px] font-medium tracking-[0.1em] text-bone-muted uppercase transition-colors hover:text-bone sm:px-4 sm:py-3 sm:text-[11px] sm:tracking-[0.12em]"
+    >
+      Description
+    </button>
+    <button
+      type="button"
+      role="tab"
+      id="tab-btn-hashtags"
+      aria-selected="false"
+      aria-controls="tab-panel-hashtags"
+      data-result-tab="hashtags"
+      class="result-tab focus-ring min-h-[44px] shrink-0 cursor-pointer border-b-2 border-transparent px-3 py-2.5 font-mono text-[10.5px] font-medium tracking-[0.1em] text-bone-muted uppercase transition-colors hover:text-bone sm:px-4 sm:py-3 sm:text-[11px] sm:tracking-[0.12em]"
+    >
+      Hashtags <span id="tab-hashtags-count" class="ml-1 text-bone-dim">(10)</span>
+    </button>
+    <button
+      type="button"
+      role="tab"
+      id="tab-btn-visuals"
+      aria-selected="false"
+      aria-controls="tab-panel-visuals"
+      data-result-tab="visuals"
+      class="result-tab focus-ring inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1.5 border-b-2 border-transparent px-3 py-2.5 font-mono text-[10.5px] font-medium tracking-[0.1em] text-bone-muted uppercase transition-colors hover:text-amber-bright sm:ml-auto sm:px-4 sm:py-3 sm:text-[11px] sm:tracking-[0.12em]"
+    >
+      <Eye size={13} stroke-width={1.75} />
+      <span>Visuals</span>
+    </button>
+  </div>
+
+  <!-- Tab Panel: Titles -->
+  <div
+    id="tab-panel-titles"
+    role="tabpanel"
+    aria-labelledby="tab-btn-titles"
+    data-result-panel="titles"
+    class="surface-card animate-panel-in p-4 sm:p-7"
+  >
+    <div class="mb-4 flex items-center justify-between gap-2">
+      <p class="text-xs text-bone-muted">
+        Edit any title inline — character count updates as you type.
+      </p>
+      <span class="hidden font-mono text-[10.5px] text-bone-dim sm:inline">
+        YouTube sweet spot: 45–68 ch
+      </span>
+    </div>
+
+    <div id="output-titles-list" class="shimmer-target divide-warm"></div>
+  </div>
+
+  <!-- Tab Panel: Description -->
+  <div
+    id="tab-panel-description"
+    role="tabpanel"
+    aria-labelledby="tab-btn-description"
+    data-result-panel="description"
+    class="surface-card hidden animate-panel-in p-4 sm:p-7"
+  >
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <p class="text-xs text-bone-muted">Edit your YouTube description freely before copying.</p>
+        <span id="output-description-words" class="font-mono text-[10.5px] text-bone-dim">0 words</span>
+      </div>
+
+      <button
+        id="copy-description-btn"
+        type="button"
+        data-copy-btn
+        data-copy-kind="Description copied"
+        class="btn-base btn-secondary btn-sm hover:border-amber-cinema/45 hover:text-amber-bright"
+      >
+        <Copy size={13} stroke-width={1.75} data-icon-copy />
+        <Check size={13} stroke-width={2.5} class="hidden text-sage" data-icon-check />
+        <span data-copy-label>Copy Description</span>
+      </button>
+    </div>
+
+    <div class="shimmer-target overflow-hidden rounded-lg border rule-warm border-l-2 border-l-amber-cinema/75 bg-inset transition-colors focus-within:border-amber-bright/65 focus-within:shadow-[0_0_0_2px_rgba(79,209,197,0.18)]">
+      <label for="output-description-input" class="sr-only">Editable YouTube description</label>
+      <textarea
+        id="output-description-input"
+        rows="10"
+        class="min-h-[240px] w-full resize-y bg-transparent p-4 text-[13.5px] leading-[1.7] text-bone focus:outline-none sm:min-h-[280px] sm:p-5 sm:text-[14px] sm:leading-[1.75]"
+      ></textarea>
+    </div>
+  </div>
+
+  <!-- Tab Panel: Hashtags -->
+  <div
+    id="tab-panel-hashtags"
+    role="tabpanel"
+    aria-labelledby="tab-btn-hashtags"
+    data-result-panel="hashtags"
+    class="surface-card hidden animate-panel-in p-4 sm:p-7"
+  >
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <p class="text-xs text-bone-muted">Click a tag to copy it, remove with ×, or add your own.</p>
+        <span id="output-hashtags-count" class="font-mono text-[10.5px] text-bone-dim">0 tags</span>
+      </div>
+
+      <button
+        id="copy-hashtags-btn"
+        type="button"
+        data-copy-btn
+        data-copy-kind="All hashtags copied"
+        class="btn-base btn-secondary btn-sm hover:border-amber-cinema/45 hover:text-amber-bright"
+      >
+        <Copy size={13} stroke-width={1.75} data-icon-copy />
+        <Check size={13} stroke-width={2.5} class="hidden text-sage" data-icon-check />
+        <span data-copy-label>Copy All Hashtags</span>
+      </button>
+    </div>
+
+    <div id="output-hashtags-list" class="shimmer-target flex flex-wrap gap-2"></div>
+
+    <form id="add-tag-form" class="mt-6 flex flex-col gap-2 border-t rule-warm pt-5 sm:flex-row">
+      <label for="add-tag-input" class="sr-only">Add custom hashtag</label>
+      <input
+        id="add-tag-input"
+        type="text"
+        maxlength="40"
+        placeholder="Add a hashtag (e.g. #IndieRelease)"
+        class="field-control h-10 flex-1 px-3.5 font-mono text-xs"
+      />
+      <button type="submit" class="btn-base btn-accent-outline btn-sm h-10 px-4">
+        <Plus size={13} stroke-width={2} />
+        <span>Add Tag</span>
+      </button>
+    </form>
+  </div>
+
+  <!-- Tab Panel: Optional Visual Direction / Moodboard -->
+  <div
+    id="tab-panel-visuals"
+    role="tabpanel"
+    aria-labelledby="tab-btn-visuals"
+    data-result-panel="visuals"
+    class="surface-card hidden animate-panel-in overflow-hidden"
+  >
+    <div class="grid grid-cols-1 md:grid-cols-12">
+      <div class="relative h-48 overflow-hidden bg-inset sm:h-56 md:col-span-6 md:h-full md:max-h-[340px]">
+        <img
+          id="visual-preview-img"
+          src="/images/music-release.jpg"
+          alt="Creative visual direction reference frame"
+          class="h-full w-full object-cover object-center"
+        />
+        <span
+          id="visual-preview-caption"
+          class="absolute bottom-3 left-3 rounded-md border border-white/25 bg-[#090d1a]/75 px-2.5 py-1 font-mono text-[10.5px] tracking-[0.1em] text-bone uppercase backdrop-blur-md"
+        >
+          Plate 01 · Analog Studio Session
+        </span>
+      </div>
+
+      <div class="flex flex-col justify-between gap-5 p-4 sm:gap-6 sm:p-6 md:col-span-6">
+        <div class="space-y-4">
+          <div>
+            <p class="eyebrow text-[10.5px]">Aspect Ratio</p>
+            <p id="visual-aspect" class="mt-1.5 text-sm text-bone">16:9 / 2.39:1 letterbox option</p>
+          </div>
+          <div>
+            <p class="eyebrow text-[10.5px]">Lighting Cue</p>
+            <p id="visual-lighting" class="mt-1.5 text-sm leading-relaxed text-bone-muted"></p>
+          </div>
+          <div>
+            <p class="eyebrow text-[10.5px]">Thumbnail Direction</p>
+            <p id="visual-thumbnail" class="mt-1.5 text-sm leading-relaxed text-bone-muted"></p>
+          </div>
+        </div>
+
+        <div>
+          <p class="mb-2.5 font-mono text-[10.5px] tracking-[0.12em] text-bone-dim uppercase">
+            Suggested Palette (click to copy)
+          </p>
+          <div id="visual-palette" class="grid grid-cols-2 gap-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

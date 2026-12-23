@@ -1,0 +1,127 @@
+---
+import { ArrowRight, Music, Clapperboard } from '@lucide/astro';
+---
+
+<section class="mx-auto max-w-5xl">
+  <!-- Editorial Hero (compact 2-line lockup on desktop) -->
+  <div class="mx-auto max-w-4xl text-center">
+    <p class="eyebrow mb-3 inline-flex items-center gap-2 tracking-[0.12em] sm:mb-2.5 sm:gap-2.5 sm:tracking-[0.16em]">
+      <span class="hidden h-px w-5 bg-amber-cinema/65 sm:inline-block" aria-hidden="true"></span>
+      <span>For Music Artists &amp; Filmmakers</span>
+      <span class="hidden h-px w-5 bg-amber-cinema/65 sm:inline-block" aria-hidden="true"></span>
+    </p>
+
+    <h1 class="font-serif-display text-[32px] leading-[1.1] font-normal tracking-[-0.015em] text-bone drop-shadow-[0_2px_18px_rgba(8,11,20,0.55)] sm:text-[42px] lg:text-[48px]">
+      Every release deserves an <em class="prism-text italic">unforgettable</em> opening.
+    </h1>
+
+    <p class="mx-auto mt-3 max-w-2xl text-[14px] leading-relaxed text-bone/85 sm:mt-2.5 sm:text-[14.5px]">
+      Craft YouTube titles, descriptions, and hashtags for music and film—guided step by step from a single idea.
+    </p>
+  </div>
+
+  <!-- Two Clear Visual Starting Choices -->
+  <div class="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2 lg:mt-6">
+    <!-- Music Release -->
+    <button
+      type="button"
+      data-start-choice="music"
+      class="focus-ring surface-card group relative flex cursor-pointer flex-col overflow-hidden text-left transition-colors duration-200 hover:border-amber-cinema/50"
+    >
+      <div class="relative h-40 w-full overflow-hidden bg-inset sm:h-44 lg:h-[164px]">
+        <img
+          src="/images/music-release.jpg"
+          alt="Warm tungsten-lit analog recording studio with a brass microphone and reel-to-reel tape deck"
+          loading="eager"
+          class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+        />
+        <div class="absolute inset-0 bg-gradient-to-t from-[#0c101e]/90 via-[#0c101e]/20 to-transparent"></div>
+        <span class="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 rounded-md border border-white/25 bg-[#090d1a]/65 px-2.5 py-1 font-mono text-[10.5px] tracking-[0.1em] text-bone uppercase backdrop-blur-md">
+          <Music size={12} stroke-width={2} class="text-amber-bright" />
+          <span>01 · Audio &amp; Visual</span>
+        </span>
+      </div>
+
+      <div class="flex flex-1 flex-col justify-between p-4 sm:p-5">
+        <div>
+          <h2 class="font-serif-display text-[30px] leading-tight font-normal text-bone sm:text-[32px]">
+            Music Release
+          </h2>
+          <p class="mt-1.5 text-sm leading-relaxed text-bone-muted">
+            Singles, music videos, visualizers, and live sessions ready for YouTube premiere.
+          </p>
+        </div>
+
+        <div class="mt-4 flex items-center justify-between border-t rule-warm pt-3.5">
+          <span class="font-mono text-[11px] tracking-[0.1em] text-amber-bright uppercase">
+            Start Music Brief
+          </span>
+          <span class="flex h-8 w-8 items-center justify-center rounded-full border rule-warm text-bone transition-colors duration-200 group-hover:border-white/50 group-hover:bg-bone group-hover:text-[#0b1020]">
+            <ArrowRight size={14} stroke-width={2} />
+          </span>
+        </div>
+      </div>
+    </button>
+
+    <!-- Film Release -->
+    <button
+      type="button"
+      data-start-choice="film"
+      class="focus-ring surface-card group relative flex cursor-pointer flex-col overflow-hidden text-left transition-colors duration-200 hover:border-amber-cinema/50"
+    >
+      <div class="relative h-40 w-full overflow-hidden bg-inset sm:h-44 lg:h-[164px]">
+        <img
+          src="/images/film-release.jpg"
+          alt="Rain-slicked coastal pier at night lit by warm sodium lamps with lighthouse fog and a cinema camera silhouette"
+          loading="eager"
+          class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+        />
+        <div class="absolute inset-0 bg-gradient-to-t from-[#0c101e]/90 via-[#0c101e]/20 to-transparent"></div>
+        <span class="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 rounded-md border border-white/25 bg-[#090d1a]/65 px-2.5 py-1 font-mono text-[10.5px] tracking-[0.1em] text-bone uppercase backdrop-blur-md">
+          <Clapperboard size={12} stroke-width={2} class="text-amber-bright" />
+          <span>02 · Cinema &amp; Shorts</span>
+        </span>
+      </div>
+
+      <div class="flex flex-1 flex-col justify-between p-4 sm:p-5">
+        <div>
+          <h2 class="font-serif-display text-[30px] leading-tight font-normal text-bone sm:text-[32px]">
+            Film Release
+          </h2>
+          <p class="mt-1.5 text-sm leading-relaxed text-bone-muted">
+            Feature trailers, teasers, and festival short films shaped for discerning audiences.
+          </p>
+        </div>
+
+        <div class="mt-4 flex items-center justify-between border-t rule-warm pt-3.5">
+          <span class="font-mono text-[11px] tracking-[0.1em] text-amber-bright uppercase">
+            Start Film Brief
+          </span>
+          <span class="flex h-8 w-8 items-center justify-center rounded-full border rule-warm text-bone transition-colors duration-200 group-hover:border-white/50 group-hover:bg-bone group-hover:text-[#0b1020]">
+            <ArrowRight size={14} stroke-width={2} />
+          </span>
+        </div>
+      </div>
+    </button>
+  </div>
+
+  <!-- Minimal Workflow Strip -->
+  <div class="mt-6 flex flex-col items-center justify-between gap-3 border-t rule-warm pt-4 text-center sm:flex-row sm:text-left lg:mt-5 lg:pt-3.5">
+    <p class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 font-mono text-[10.5px] tracking-[0.08em] text-bone-dim uppercase sm:justify-start sm:text-[11px] sm:tracking-[0.1em]">
+      <span>01 Format</span>
+      <span aria-hidden="true">→</span>
+      <span>02 Brief</span>
+      <span aria-hidden="true">→</span>
+      <span>03 Generate</span>
+      <span aria-hidden="true">→</span>
+      <span>04 Edit &amp; Copy</span>
+    </p>
+    <button
+      type="button"
+      data-nav-target="projects"
+      class="focus-ring cursor-pointer rounded px-1 font-mono text-[11px] tracking-[0.1em] text-bone-muted uppercase transition-colors hover:text-amber-bright"
+    >
+      My Projects →
+    </button>
+  </div>
+</section>
