@@ -1,6 +1,9 @@
+import { getSecret } from 'astro:env/server';
+
 export const prerender = false;
 
 const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
+const DEFAULT_BASE_URL = 'https://generativelanguage.googleapis.com';
 const FALLBACK_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
 const ATTEMPT_TIMEOUT_MS = 12000;
 const TOTAL_BUDGET_MS = 28000;
@@ -110,16 +113,38 @@ function stripWrappingQuotes(value) {
   return String(value || '').trim().replace(/^["']|["']$/g, '').trim();
 }
 
+function readRuntimeEnv(name) {
+  if (typeof process !== 'undefined' && process.env && process.env[name]) {
+    return stripWrappingQuotes(process.env[name]);
+  }
+  try {
+    const fromAstro = getSecret(name);
+    if (fromAstro) return stripWrappingQuotes(fromAstro);
+  } catch {
+    // Ignore outside Astro runtime
+  }
+  return '';
+}
+
 function getApiKey() {
-  const fromProcess = typeof process !== 'undefined' ? process.env?.GEMINI_API_KEY : undefined;
-  const fromMeta = import.meta.env?.GEMINI_API_KEY;
-  return stripWrappingQuotes(fromProcess || fromMeta);
+  return readRuntimeEnv('GEMINI_API_KEY');
+}
+
+function getBaseUrl() {
+  const raw = readRuntimeEnv('GOOGLE_GEMINI_BASE_URL') || DEFAULT_BASE_URL;
+  try {
+    const parsed = new URL(raw);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+      return DEFAULT_BASE_URL;
+    }
+    return raw.replace(/\/+$/, '').replace(/\/v1beta$/, '') || DEFAULT_BASE_URL;
+  } catch {
+    return DEFAULT_BASE_URL;
+  }
 }
 
 function getModelChain() {
-  const fromProcess = typeof process !== 'undefined' ? process.env?.GEMINI_MODEL : undefined;
-  const fromMeta = import.meta.env?.GEMINI_MODEL;
-  const candidate = stripWrappingQuotes(fromProcess || fromMeta || DEFAULT_MODEL);
+  const candidate = readRuntimeEnv('GEMINI_MODEL') || DEFAULT_MODEL;
   const primary = /^[a-zA-Z0-9._-]+$/.test(candidate) ? candidate : DEFAULT_MODEL;
   return Array.from(new Set([primary, ...FALLBACK_MODELS]));
 }
@@ -309,8 +334,8 @@ function isRetryableStatus(status) {
   return status === 429 || status === 500 || status === 502 || status === 503 || status === 504;
 }
 
-async function callGeminiAttempt({ model, apiKey, prompt, schema, timeoutMs }) {
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+async function callGeminiAttempt({ model, baseUrl, apiKey, prompt, schema, timeoutMs }) {
+  const endpoint = `${baseUrl}/v1beta/models/${encodeURIComponent(model)}:generateContent`;
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
@@ -524,6 +549,7 @@ export async function POST({ request }) {
   }
 
   const models = getModelChain();
+  const baseUrl = getBaseUrl();
   const prompt = buildPrompt(validated.data);
   const deadline = Date.now() + TOTAL_BUDGET_MS;
   let lastFailure = null;
@@ -536,6 +562,7 @@ export async function POST({ request }) {
     // Attempt 1: strict schema on this model
     const first = await callGeminiAttempt({
       model,
+      baseUrl,
       apiKey,
       prompt,
       schema: RESPONSE_SCHEMA,
@@ -579,6 +606,7 @@ export async function POST({ request }) {
       if (retryLeft >= 2000) {
         const relaxed = await callGeminiAttempt({
           model,
+          baseUrl,
           apiKey,
           prompt,
           schema: RELAXED_RESPONSE_SCHEMA,
