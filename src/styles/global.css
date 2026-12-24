@@ -4,6 +4,7 @@
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-display: "Instrument Serif", Georgia, Cambria, "Times New Roman", serif;
   --font-ui: "Space Grotesk", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sidebar: "Instrument Serif", Georgia, Cambria, "Times New Roman", serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Aurora Prism Palette — derived from public/BG.mp4 & public/BG.jpg */
@@ -314,6 +315,10 @@
 
 .font-ui {
   font-family: var(--font-ui);
+}
+
+.font-sidebar {
+  font-family: var(--font-sidebar);
 }
 
 /* Subtle glass scrollbar */

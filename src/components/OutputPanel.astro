@@ -41,7 +41,7 @@ import {
         <span class="text-bone-dim">·</span>
         <span id="output-language-label">English</span>
         <span class="text-bone-dim">·</span>
-        <span id="output-audience-label" class="max-w-[260px] truncate">Indie listeners</span>
+        <span id="output-audience-label" class="max-w-full break-words sm:max-w-[260px] sm:truncate">Indie listeners</span>
       </div>
     </div>
 
@@ -88,7 +88,7 @@ import {
   <div
     role="tablist"
     aria-label="Generated content sections"
-    class="mb-5 flex gap-0.5 overflow-x-auto border-b rule-warm sm:mb-6 sm:gap-1"
+    class="mb-5 flex w-full items-stretch justify-between gap-0 border-b rule-warm sm:mb-6 sm:justify-start sm:gap-1"
   >
     <button
       type="button"
@@ -97,9 +97,9 @@ import {
       aria-selected="true"
       aria-controls="tab-panel-titles"
       data-result-tab="titles"
-      class="result-tab focus-ring min-h-[44px] shrink-0 cursor-pointer border-b-2 border-amber-cinema px-3 py-2.5 font-mono text-[10.5px] font-medium tracking-[0.1em] text-bone uppercase transition-colors sm:px-4 sm:py-3 sm:text-[11px] sm:tracking-[0.12em]"
+      class="result-tab focus-ring min-h-[44px] flex-1 cursor-pointer border-b-2 border-amber-cinema px-1.5 py-2.5 text-center font-mono text-[9.5px] font-medium tracking-[0.04em] whitespace-nowrap text-bone uppercase transition-colors sm:flex-none sm:px-4 sm:py-3 sm:text-[11px] sm:tracking-[0.12em]"
     >
-      Titles <span class="ml-1 text-bone-dim">(4)</span>
+      Titles <span class="ml-0.5 hidden text-bone-dim sm:ml-1 sm:inline">(4)</span>
     </button>
     <button
       type="button"
@@ -108,7 +108,7 @@ import {
       aria-selected="false"
       aria-controls="tab-panel-description"
       data-result-tab="description"
-      class="result-tab focus-ring min-h-[44px] shrink-0 cursor-pointer border-b-2 border-transparent px-3 py-2.5 font-mono text-[10.5px] font-medium tracking-[0.1em] text-bone-muted uppercase transition-colors hover:text-bone sm:px-4 sm:py-3 sm:text-[11px] sm:tracking-[0.12em]"
+      class="result-tab focus-ring min-h-[44px] flex-1 cursor-pointer border-b-2 border-transparent px-1.5 py-2.5 text-center font-mono text-[9.5px] font-medium tracking-[0.04em] whitespace-nowrap text-bone-muted uppercase transition-colors hover:text-bone sm:flex-none sm:px-4 sm:py-3 sm:text-[11px] sm:tracking-[0.12em]"
     >
       Description
     </button>
@@ -119,9 +119,9 @@ import {
       aria-selected="false"
       aria-controls="tab-panel-hashtags"
       data-result-tab="hashtags"
-      class="result-tab focus-ring min-h-[44px] shrink-0 cursor-pointer border-b-2 border-transparent px-3 py-2.5 font-mono text-[10.5px] font-medium tracking-[0.1em] text-bone-muted uppercase transition-colors hover:text-bone sm:px-4 sm:py-3 sm:text-[11px] sm:tracking-[0.12em]"
+      class="result-tab focus-ring min-h-[44px] flex-1 cursor-pointer border-b-2 border-transparent px-1.5 py-2.5 text-center font-mono text-[9.5px] font-medium tracking-[0.04em] whitespace-nowrap text-bone-muted uppercase transition-colors hover:text-bone sm:flex-none sm:px-4 sm:py-3 sm:text-[11px] sm:tracking-[0.12em]"
     >
-      Hashtags <span id="tab-hashtags-count" class="ml-1 text-bone-dim">(10)</span>
+      Hashtags <span id="tab-hashtags-count" class="ml-0.5 hidden text-bone-dim sm:ml-1 sm:inline">(10)</span>
     </button>
     <button
       type="button"
@@ -130,9 +130,9 @@ import {
       aria-selected="false"
       aria-controls="tab-panel-visuals"
       data-result-tab="visuals"
-      class="result-tab focus-ring inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1.5 border-b-2 border-transparent px-3 py-2.5 font-mono text-[10.5px] font-medium tracking-[0.1em] text-bone-muted uppercase transition-colors hover:text-amber-bright sm:ml-auto sm:px-4 sm:py-3 sm:text-[11px] sm:tracking-[0.12em]"
+      class="result-tab focus-ring inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-1 border-b-2 border-transparent px-1.5 py-2.5 font-mono text-[9.5px] font-medium tracking-[0.04em] whitespace-nowrap text-bone-muted uppercase transition-colors hover:text-amber-bright sm:ml-auto sm:flex-none sm:gap-1.5 sm:px-4 sm:py-3 sm:text-[11px] sm:tracking-[0.12em]"
     >
-      <Eye size={13} stroke-width={1.75} />
+      <Eye size={12} stroke-width={1.75} class="hidden sm:inline" />
       <span>Visuals</span>
     </button>
   </div>
@@ -189,7 +189,7 @@ import {
       <textarea
         id="output-description-input"
         rows="10"
-        class="min-h-[240px] w-full resize-y bg-transparent p-4 text-[13.5px] leading-[1.7] text-bone focus:outline-none sm:min-h-[280px] sm:p-5 sm:text-[14px] sm:leading-[1.75]"
+        class="min-h-[240px] w-full resize-y bg-transparent p-4 text-[16px] leading-[1.65] text-bone focus:outline-none sm:min-h-[280px] sm:p-5 sm:text-[14px] sm:leading-[1.75]"
       ></textarea>
     </div>
   </div>
@@ -230,7 +230,7 @@ import {
         type="text"
         maxlength="40"
         placeholder="Add a hashtag (e.g. #IndieRelease)"
-        class="field-control h-10 flex-1 px-3.5 font-mono text-xs"
+        class="field-control h-10 flex-1 px-3.5 font-mono text-[16px] sm:text-xs"
       />
       <button type="submit" class="btn-base btn-accent-outline btn-sm h-10 px-4">
         <Plus size={13} stroke-width={2} />

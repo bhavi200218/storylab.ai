@@ -415,6 +415,9 @@ export function initStorylabStudio() {
       stepResultsBtn.classList.toggle('cursor-pointer', state.hasGenerated);
     }
 
+    if (stepNum === 3) {
+      requestAnimationFrame(resizeAllTitleInputs);
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -433,6 +436,9 @@ export function initStorylabStudio() {
     document.querySelectorAll('[data-result-panel]').forEach((panel) => {
       panel.classList.toggle('hidden', panel.getAttribute('data-result-panel') !== tabId);
     });
+    if (tabId === 'titles') {
+      requestAnimationFrame(resizeAllTitleInputs);
+    }
   }
 
   document.querySelector('[role="tablist"]')?.addEventListener('keydown', (e) => {
@@ -542,6 +548,18 @@ export function initStorylabStudio() {
     descriptionWords.textContent = `${words} words`;
   }
 
+  function autoSizeTextarea(el) {
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${el.scrollHeight}px`;
+  }
+
+  function resizeAllTitleInputs() {
+    titlesList?.querySelectorAll('[data-title-textarea]').forEach((el) => {
+      autoSizeTextarea(el);
+    });
+  }
+
   function renderTitles() {
     if (!titlesList) return;
     titlesList.innerHTML = '';
@@ -551,7 +569,7 @@ export function initStorylabStudio() {
       const pct = Math.min(100, Math.round((len / 75) * 100));
 
       const row = document.createElement('div');
-      row.className = 'flex flex-col gap-2.5 py-4 first:pt-1 last:pb-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:py-5';
+      row.className = 'flex flex-col gap-3 py-4 first:pt-1 last:pb-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:py-5';
 
       const left = document.createElement('div');
       left.className = 'flex min-w-0 flex-1 items-start gap-2.5 sm:gap-3.5';
@@ -563,15 +581,16 @@ export function initStorylabStudio() {
       const inputWrap = document.createElement('div');
       inputWrap.className = 'min-w-0 flex-1';
 
-      const titleInput = document.createElement('input');
-      titleInput.type = 'text';
+      const titleInput = document.createElement('textarea');
+      titleInput.rows = 1;
       titleInput.value = item.text;
+      titleInput.setAttribute('data-title-textarea', '');
       titleInput.setAttribute('aria-label', `Editable title ${idx + 1}`);
       titleInput.className =
-        'w-full rounded-md border border-transparent bg-transparent px-1.5 py-1 font-serif-display text-[20px] leading-snug text-bone transition-colors hover:border-white/15 focus:border-amber-bright/65 focus:bg-inset focus:outline-none sm:px-2 sm:text-[23px]';
+        'block w-full resize-none overflow-hidden whitespace-normal break-words rounded-md border border-transparent bg-transparent px-1.5 py-1 font-serif-display text-[20px] leading-[1.28] text-bone transition-colors hover:border-white/15 focus:border-amber-bright/65 focus:bg-inset focus:outline-none sm:px-2 sm:text-[23px] sm:leading-snug';
 
       const metaRow = document.createElement('div');
-      metaRow.className = 'mt-1 flex flex-wrap items-center gap-2.5 px-1.5 sm:mt-1.5 sm:gap-3 sm:px-2';
+      metaRow.className = 'mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 px-1.5 sm:px-2';
 
       const angle = document.createElement('span');
       angle.className = 'font-mono text-[10px] tracking-[0.1em] text-bone-muted uppercase';
@@ -596,14 +615,24 @@ export function initStorylabStudio() {
       copyBtn.type = 'button';
       copyBtn.setAttribute('data-copy-title-index', String(idx));
       copyBtn.className =
-        'btn-base btn-secondary btn-sm ml-7 shrink-0 hover:border-amber-cinema/45 hover:text-amber-bright sm:ml-2';
+        'btn-base btn-secondary btn-sm h-9 w-full shrink-0 hover:border-amber-cinema/45 hover:text-amber-bright sm:ml-2 sm:h-8 sm:w-auto';
       copyBtn.innerHTML = `${COPY_ICON_SVG}${CHECK_ICON_SVG}<span data-copy-label>Copy</span>`;
 
+      titleInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          titleInput.blur();
+        }
+      });
+
       titleInput.addEventListener('input', () => {
-        state.pack.titles[idx].text = titleInput.value;
-        const newLen = titleInput.value.length;
+        const cleaned = titleInput.value.replace(/\r?\n/g, ' ');
+        if (cleaned !== titleInput.value) titleInput.value = cleaned;
+        state.pack.titles[idx].text = cleaned;
+        const newLen = cleaned.length;
         countSpan.textContent = `${newLen} ch`;
         fill.style.width = `${Math.min(100, Math.round((newLen / 75) * 100))}%`;
+        autoSizeTextarea(titleInput);
       });
 
       inputWrap.append(titleInput, metaRow);
@@ -611,6 +640,8 @@ export function initStorylabStudio() {
       row.append(left, copyBtn);
       titlesList.appendChild(row);
     });
+
+    requestAnimationFrame(resizeAllTitleInputs);
   }
 
   function renderHashtags() {
@@ -620,14 +651,14 @@ export function initStorylabStudio() {
     state.pack.hashtags.forEach((tag, idx) => {
       const wrap = document.createElement('span');
       wrap.className =
-        'inline-flex items-center overflow-hidden rounded-md border rule-warm bg-inset transition-colors hover:border-amber-cinema/45';
+        'inline-flex max-w-full items-center overflow-hidden rounded-md border rule-warm bg-inset transition-colors hover:border-amber-cinema/45';
 
       const copyChip = document.createElement('button');
       copyChip.type = 'button';
       copyChip.setAttribute('data-copy-tag', tag);
       copyChip.title = `Click to copy ${tag}`;
       copyChip.className =
-        'focus-ring cursor-pointer px-3 py-1.5 font-mono text-[11.5px] text-bone/85 transition-colors hover:bg-amber-cinema/12 hover:text-amber-bright';
+        'focus-ring min-w-0 cursor-pointer break-all px-3 py-2 font-mono text-[11.5px] text-bone/85 transition-colors hover:bg-amber-cinema/12 hover:text-amber-bright sm:py-1.5';
       copyChip.textContent = tag;
 
       const removeBtn = document.createElement('button');
@@ -635,7 +666,7 @@ export function initStorylabStudio() {
       removeBtn.setAttribute('data-remove-tag', String(idx));
       removeBtn.setAttribute('aria-label', `Remove ${tag}`);
       removeBtn.className =
-        'focus-ring cursor-pointer border-l rule-warm px-2 py-1.5 font-mono text-[11px] text-bone-dim transition-colors hover:bg-[#fda4af]/15 hover:text-[#fecdd3]';
+        'focus-ring shrink-0 cursor-pointer border-l rule-warm px-2.5 py-2 font-mono text-[11px] text-bone-dim transition-colors hover:bg-[#fda4af]/15 hover:text-[#fecdd3] sm:px-2 sm:py-1.5';
       removeBtn.textContent = '×';
 
       wrap.append(copyChip, removeBtn);
@@ -882,11 +913,11 @@ export function initStorylabStudio() {
 
         const card = document.createElement('article');
         card.className =
-          'surface-card flex flex-col justify-between p-6 transition-colors duration-150 hover:border-amber-cinema/40';
+          'surface-card flex flex-col justify-between p-4 transition-colors duration-150 hover:border-amber-cinema/40 sm:p-6';
 
         const top = document.createElement('div');
         const headRow = document.createElement('div');
-        headRow.className = 'mb-4 flex items-center justify-between gap-2';
+        headRow.className = 'mb-3.5 flex items-center justify-between gap-2 sm:mb-4';
 
         const badge = document.createElement('span');
         badge.className = `inline-flex items-center gap-1.5 rounded border px-2 py-0.5 font-mono text-[10px] uppercase ${meta.badgeCls}`;
@@ -898,17 +929,17 @@ export function initStorylabStudio() {
         headRow.append(badge, time);
 
         const h3 = document.createElement('h3');
-        h3.className = 'font-serif-display text-2xl leading-tight text-bone';
+        h3.className = 'break-words font-serif-display text-2xl leading-tight text-bone';
         h3.textContent = item.title;
 
         const desc = document.createElement('p');
-        desc.className = 'mt-2.5 line-clamp-3 text-sm leading-relaxed text-bone-muted';
+        desc.className = 'mt-2.5 line-clamp-3 break-words text-sm leading-relaxed text-bone-muted';
         desc.textContent = item.idea;
 
         top.append(headRow, h3, desc);
 
         const footer = document.createElement('div');
-        footer.className = 'mt-6 flex items-center justify-between border-t rule-warm pt-4';
+        footer.className = 'mt-5 flex flex-wrap items-center justify-between gap-2 border-t rule-warm pt-4 sm:mt-6';
 
         const metaChip = document.createElement('span');
         metaChip.className = 'font-mono text-[10px] tracking-[0.08em] text-bone-dim uppercase';
@@ -1374,4 +1405,10 @@ export function initStorylabStudio() {
   setLanguage(settings.defaultLanguage);
   updateCharCount();
   renderProjectsUI();
+
+  window.addEventListener('resize', () => {
+    if (state.currentStep === 3 && state.activeTab === 'titles') {
+      resizeAllTitleInputs();
+    }
+  });
 }

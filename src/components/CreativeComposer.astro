@@ -158,7 +158,7 @@ const initialType = CONTENT_TYPES[0];
             maxlength="500"
             required
             placeholder={initialType.placeholder}
-            class="min-h-[128px] w-full resize-y bg-transparent px-4 py-3.5 text-sm leading-relaxed text-bone placeholder:text-bone-dim focus:outline-none"
+            class="min-h-[128px] w-full resize-y bg-transparent px-4 py-3.5 text-[16px] leading-relaxed text-bone placeholder:text-bone-dim focus:outline-none sm:text-sm"
           ></textarea>
 
           <div class="flex flex-wrap items-center gap-2 border-t rule-warm px-3.5 py-2.5 sm:px-4">
@@ -231,7 +231,7 @@ const initialType = CONTENT_TYPES[0];
             type="text"
             maxlength="80"
             placeholder={initialType.defaultAudience}
-            class="field-control h-11 px-3.5"
+            class="field-control h-11 px-3.5 text-[16px] sm:text-sm"
           />
           <div class="mt-2.5 flex flex-wrap gap-1.5">
             {AUDIENCE_SUGGESTIONS.slice(0, 3).map((aud) => (
@@ -253,7 +253,7 @@ const initialType = CONTENT_TYPES[0];
           <select
             id="language-select"
             name="language"
-            class="field-control h-11 cursor-pointer px-3.5"
+            class="field-control h-11 cursor-pointer px-3.5 text-[16px] sm:text-sm"
           >
             {LANGUAGES.map((lang) => (
               <option value={lang.id} class="bg-surface text-bone">
